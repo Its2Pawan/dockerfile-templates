@@ -1,0 +1,1 @@
+{"description":"Zero-dependency Node API example for the dockerfile-templates pack","engines":{"node":">=20"},"license":"MIT","main":"server.js","name":"node-api-example","private":true,"scripts":{"start":"node server.js"},"version":"1.0.0"}
