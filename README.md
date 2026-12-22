@@ -46,6 +46,61 @@ cd python-api && python3 -m app.main   # http://127.0.0.1:8000/health
 cd node-api   && node server.js        # http://127.0.0.1:3000/health
 ```
 
+## Prebuilt images (GHCR)
+
+The [build workflow](.github/workflows/build.yml) builds every template
+and publishes it to the GitHub Container Registry:
+
+```bash
+docker pull ghcr.io/its2pawan/python-api:latest
+docker pull ghcr.io/its2pawan/node-api:latest
+docker pull ghcr.io/its2pawan/java-lavalink:latest
+docker pull ghcr.io/its2pawan/static-site:latest
+```
+
+Run one directly (example apps, zero dependencies):
+
+```bash
+docker run --rm -p 8000:8000 ghcr.io/its2pawan/python-api:latest
+curl http://127.0.0.1:8000/health
+
+docker run --rm -p 3000:3000 ghcr.io/its2pawan/node-api:latest
+curl http://127.0.0.1:3000/health
+
+docker run --rm -p 8080:8080 ghcr.io/its2pawan/static-site:latest
+curl http://127.0.0.1:8080/healthz
+
+# Lavalink needs your application.yml (set a real password first):
+docker run --rm -p 2333:2333 \
+  -v "$PWD/java-lavalink/application.yml:/opt/lavalink/application.yml:ro" \
+  ghcr.io/its2pawan/java-lavalink:latest
+```
+
+Tags: `latest` on every publish, the git tag on `v*` releases
+(e.g. `:v1.0.0`), and `sha-<short>` for pinning an exact build.
+
+> **Honesty note:** these `docker pull` commands only work **after** the
+> build workflow has run successfully at least once on GitHub and the
+> packages are public (next step). Before that first run, build locally
+> with the Quickstart above — the images do not exist yet.
+
+### Maintainer: make the GHCR packages public
+
+The first publish can land as **private**, which makes `docker pull`
+fail for everyone else with `denied` / `manifest unknown`. After the
+first successful workflow run, for **each** of the four packages:
+
+1. Open https://github.com/Its2Pawan?tab=packages and click the package
+   (`python-api`, `node-api`, `java-lavalink`, `static-site`).
+2. **Package settings** (right side) → **Danger Zone** →
+   **Change visibility** → **Public** → confirm by typing the package
+   name.
+3. Verify from a machine that is not logged in to GHCR:
+   `docker pull ghcr.io/its2pawan/python-api:latest`
+
+Visibility is a one-time manual step per package; later workflow runs
+keep publishing to the same public package.
+
 ## Validate the templates
 
 ```bash
@@ -60,7 +115,9 @@ If you have [hadolint](https://github.com/hadolint/hadolint), run it too:
 > on a machine **without Docker installed**, so `docker build` was not
 > executed there. The example apps were run and verified directly with
 > Python/Node. Please run one build on your machine before production —
-> and open an issue if anything breaks.
+> and open an issue if anything breaks. (Once pushed, the build workflow
+> above also builds all four images on GitHub's runners on every push
+> and PR, so a broken Dockerfile fails CI instead of your deploy.)
 
 ## Security checklist
 
